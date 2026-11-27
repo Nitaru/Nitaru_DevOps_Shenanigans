@@ -53,6 +53,7 @@ created_ok()   { [[ $(jq -r .text <<<"$created") == "$unique" && -n $id && $id !
 empty_rejected() { [[ $(json_note '{"text":"  "}') == 400 ]]; }
 check "POST /api/notes creates a note"          created_ok
 check "an empty note is rejected (400)"         empty_rejected
+check "a POST with no body at all is rejected (400, not a 500)" expect_code 400 -X POST "$URL/api/notes"
 check "the first read after a write comes from the database" list_source database
 check "the second read comes from Redis"        list_source cache
 post_note "another-$unique" >/dev/null

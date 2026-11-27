@@ -51,7 +51,7 @@ app.get("/api/notes", async (req, res, next) => {
 });
 
 app.post("/api/notes", async (req, res, next) => {
-  const text = (req.body.text || "").trim();
+  const text = ((req.body || {}).text || "").trim();   // Express 5: no body means req.body is undefined
   if (!text) {
     return res.status(400).json({ error: "text is required" });
   }

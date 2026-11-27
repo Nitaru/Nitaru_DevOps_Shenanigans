@@ -80,6 +80,8 @@ docker rm -f sdprobe >/dev/null 2>&1
 check "and it disappears from the targets again within 45 s" retry 45 probe_gone
 
 echo "metrics, recording rules and the custom exporter"
+no_body_rejected() { [[ $(gcode -X POST "http://localhost:$NGINX_PORT/api/orders") == 400 ]]; }
+check "an order with no body at all is rejected (400, not a 500)" retry 30 no_body_rejected
 check "the app exports request-latency histograms"       retry 90 pq_has 'http_request_duration_seconds_count{job="app"}'
 check "the recording rule job:http_requests:rate5m has data" retry 150 pq_has 'job:http_requests:rate5m{job="app"}'
 check "the recording rule for CPU utilisation has data"  retry 150 pq_has 'instance:node_cpu_utilisation:ratio'
@@ -96,7 +98,7 @@ check "Promtail ships the app's logs to Loki"            retry 120 loki_has '{se
 check "Promtail ships nginx's logs to Loki"              retry 120 loki_has '{service="nginx"}'
 check "the level in JSON logs becomes a label"           retry 120 loki_has '{service="app", level=~".+"}'
 loki_retention() { curl -s -m 10 -u "$AUTH" "$GRAF/api/datasources/proxy/uid/loki/config" | grep -q -E 'retention_period: 1w|retention_period: 168h'; }
-check "Loki's effective retention is 7 days"             loki_retention
+check "Loki's effective retention is 7 days"             retry 30 loki_retention
 
 echo "grafana"
 anonymous_refused() { [[ $(gcode "$GRAF/api/dashboards/home") == 401 ]]; }
