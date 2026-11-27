@@ -28,12 +28,12 @@ a small notes app split into five containers, built with Docker best practices i
 
 - **Docker Compose**: the whole stack is defined in [`docker-compose.yml`](docker-compose.yml).
 - **Custom base image**: [`base/node-base`](base/node-base/Dockerfile) (Node 20 Alpine + `tini` + npm defaults) is the base for the API and for the web build stage.
-- **Multi-stage build**: [`web/Dockerfile`](web/Dockerfile) builds with Node and ships only the static files on nginx. The final image is about 75MB instead of 200MB+.
+- **Multi-stage build**: [`web/Dockerfile`](web/Dockerfile) builds with Node and ships only the static files on nginx. The final image is about 76 MB instead of the 199 MB of its Node build base (measured with `docker images`, see below).
 - **Networks**: `frontend` for proxy/web/api, and `backend` marked `internal: true`, so MongoDB and Redis can't be reached from outside Docker.
 - **Volumes**: `mongo-data` and `redis-data` (Redis runs with AOF persistence), so data survives `docker compose down`.
 - **Secrets**: MongoDB and Redis passwords are Docker secrets mounted at `/run/secrets/*`. They're never put in environment variables or images. Mongo reads them via `*_FILE` variables, and the API reads them in [`api/src/config.js`](api/src/config.js).
 - **Health checks**: every service has one, and `depends_on: condition: service_healthy` controls startup order (mongo/redis → api → web → proxy).
-- **Optimized Dockerfiles**: dependency manifests are copied before the source code for layer caching, `npm ci --omit=dev` installs production deps only, `.dockerignore` files keep the build context small, and containers run as non-root users.
+- **Optimized Dockerfiles**: dependency manifests are copied before the source code for layer caching, `npm ci --omit=dev` installs production deps only, `.dockerignore` files keep the build context small, and the custom images (API and web) run as non-root users.
 - **Logging and rotation**: a shared `x-logging` anchor sets the `json-file` driver with `max-size: 10m` and `max-file: 3` for every service. The API logs requests as JSON lines.
 
 ## Run it

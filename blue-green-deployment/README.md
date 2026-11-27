@@ -30,7 +30,7 @@ move traffic over, with no downtime and no data loss.
 
 If step 3 or 4 fails, the script stops and the router is never touched. Users keep getting the old version.
 
-The old color **keeps running**, so [`scripts/rollback.sh`](scripts/rollback.sh) switches back in about a second.
+The old color **keeps running**, so [`scripts/rollback.sh`](scripts/rollback.sh) switches back with one nginx reload (I have not timed it, see below).
 Both colors share Redis (the page's visit counter), so data survives switches.
 
 ## Run it
@@ -64,6 +64,21 @@ docker compose --env-file .deploy-state down -v && rm .deploy-state nginx/upstre
 - The app exposes Prometheus metrics at `/metrics`: `app_requests_total{color,version}` and `app_info{color,version}`.
 - **Prometheus** (<http://localhost:9090>) scrapes both slots every 5s.
 - **Grafana** (<http://localhost:3000>, `admin` / `admin`) has a provisioned **Blue-Green Deployment** dashboard. It shows the version in each slot, whether each slot is up, live traffic per color (you can watch it move from one color to the other), and an annotation for every deploy and rollback.
+
+## What is tested, and what is not
+
+Tested in CI on every push that touches this folder: `zero-downtime-test.sh` fires a request every 50 ms at the router
+during a deploy and fails on any non-200; then `rollback.sh` runs and the router must return the previous version.
+
+Not tested:
+
+- **How long a rollback takes, and whether requests fail during it.** Only the result of the rollback is checked, not its
+  duration or the requests in flight. "One nginx reload" describes the mechanism, not a measurement.
+- **The monitoring.** Nothing checks that Prometheus scrapes both slots, that the Grafana dashboard loads, or that the deploy
+  annotations appear; it was checked by eye when it was built.
+- **The deploy job.** It is skipped until a server is configured, and none has been, so it has never run.
+- **A failed health check or smoke test stopping the switch.** The script is written to stop before touching the router,
+  but no test deploys a broken version to prove it.
 
 ## CI/CD (bonus)
 

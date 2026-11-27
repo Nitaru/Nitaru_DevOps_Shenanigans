@@ -5,7 +5,9 @@
 
 Hands-on DevOps projects from the [roadmap.sh DevOps project list](https://roadmap.sh/devops/projects).
 Each folder is a self-contained project with its own README, and each one runs locally with Docker Compose.
-Each one also ships a test that builds the stack and checks what its README claims; CI runs them all.
+Each one also ships a test that builds the stack and checks the main claims of its README; CI runs them all.
+What a test does not cover is listed in each project README (service-discovery, multi-service-docker and monitoring
+in their notes, blue-green under "What is tested, and what is not").
 
 | Project | What it covers | Stack |
 |---------|----------------|-------|
