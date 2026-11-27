@@ -32,8 +32,8 @@ in their notes, blue-green under "What is tested, and what is not").
 | Project | Test | Checks |
 |---|---|---|
 | service-discovery | `scripts/test.sh` | 19: discovery, load balancing, stop, kill and Consul-down handling |
-| multi-service-docker | `scripts/test.sh` | 30: caching, network isolation, secrets, non-root, log rotation, persistence |
-| monitoring-prometheus-grafana | `scripts/test.sh` | 34: rule unit tests, discovery, Loki, Grafana provisioning, a real alert firing and resolving |
+| multi-service-docker | `scripts/test.sh` | 31: caching, network isolation, secrets, non-root, log rotation, persistence |
+| monitoring-prometheus-grafana | `scripts/test.sh` | 35: rule unit tests, discovery, Loki, Grafana provisioning, a real alert firing and resolving |
 | blue-green-deployment | `scripts/zero-downtime-test.sh` | requests during a deployment, then a rollback |
 
 Each test uses its own project name and ports where it can, and tears its stack down afterwards.

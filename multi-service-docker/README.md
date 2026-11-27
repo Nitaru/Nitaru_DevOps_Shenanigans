@@ -68,7 +68,7 @@ docker compose logs -f api             # JSON request logs
 ## Test it
 
 ```bash
-scripts/test.sh          # 30 checks on its own project name and port (18081), about 80 seconds
+scripts/test.sh          # 31 checks on its own project name and port (18081), about 80 seconds
 KEEP=1 scripts/test.sh   # leave the stack running afterwards
 ```
 

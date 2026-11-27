@@ -96,7 +96,7 @@ docker compose start app
 ## Test it
 
 ```bash
-scripts/test.sh          # 34 checks, about 4 minutes once the images are pulled (it waits for real alerts to fire)
+scripts/test.sh          # 35 checks, about 4 minutes once the images are pulled (it waits for real alerts to fire)
 KEEP=1 scripts/test.sh   # leave the stack running afterwards
 ```
 
